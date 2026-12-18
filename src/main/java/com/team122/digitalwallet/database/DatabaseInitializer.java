@@ -1,3 +1,4 @@
+
 package com.team122.digitalwallet.database;
 
 import java.io.IOException;
@@ -6,14 +7,9 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.Statement;
 
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.stereotype.Component;
+public class DatabaseInitializer {
 
-@Component
-public class DatabaseInitializer implements CommandLineRunner {
-
-    @Override
-    public void run(String... args) throws Exception {
+    public void initialize() throws Exception {
 
         String schema = readSchema();
 
