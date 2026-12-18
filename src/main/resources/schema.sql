@@ -489,6 +489,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_one_pending_refund_per_transaction
 ON refund_requests(transaction_id)
 WHERE status = 'PENDING';
 
+-- Only one successful refund is allowed per original transaction
+CREATE UNIQUE INDEX IF NOT EXISTS idx_one_successful_refund_per_transaction
+ON refund_requests(transaction_id)
+WHERE refund_transaction_id IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS idx_notifications_user
 ON notifications(user_id);
 

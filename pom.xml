@@ -10,6 +10,7 @@
     <properties>
         <java.version>21</java.version>
         <vaadin.version>25.4.0</vaadin.version>
+        <maven.compiler.release>21</maven.compiler.release>
     </properties>
     
     <parent>
@@ -59,7 +60,6 @@
         <dependency>
             <groupId>org.xerial</groupId>
             <artifactId>sqlite-jdbc</artifactId>
-            <version>3.55.0.0</version>
         </dependency>
     </dependencies>
     

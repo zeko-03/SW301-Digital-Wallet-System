@@ -12,7 +12,11 @@ Users can create accounts, verify their identities, manage personal wallets, add
 
 The system also provides administrative functions for managing user accounts, reviewing identity verification requests, handling refund requests, and monitoring suspicious transactions.
 
-## System Features
+## Planned System Features
+The following features represent the planned scope of the project.
+Functional implementation is currently under development. The initial
+application structure, shared UI foundation, and database initialization
+have been prepared.
 
 ### User Management
 - User registration and authentication.
@@ -91,10 +95,14 @@ The database includes the following main tables:
 - Refund Requests
 - Notifications
 - Audit Logs
+- OTP Verifications
 
 Database tables and relationships are defined in `src/main/resources/schema.sql`.
 
-The database is initialized automatically when the application starts for the first time.
+Database tables are initialized automatically when the application starts.
+Existing tables are not modified by CREATE TABLE IF NOT EXISTS. Database
+schema changes may require recreating the local development database or
+applying a database migration.
 
 ## Running the Application
 
