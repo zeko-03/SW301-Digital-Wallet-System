@@ -1,5 +1,206 @@
 package com.team122.digitalwallet.ui;
 
-public class RefundReviewView {
+import java.sql.SQLException;
 
+import com.team122.digitalwallet.model.RefundRequest;
+import com.team122.digitalwallet.service.RefundService;
+
+import javafx.geometry.Insets;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.layout.VBox;
+
+public class RefundReviewView extends VBox {
+
+    private final RefundService refundService;
+    private final Integer adminId;
+
+    private final TableView<RefundRequest> requestsTable;
+    private final TextArea decisionNote;
+
+    public RefundReviewView() {
+        this(new RefundService(), null);
+    }
+
+    public RefundReviewView(RefundService refundService, Integer adminId) {
+
+        this.refundService = refundService;
+        this.adminId = adminId;
+
+        setSpacing(10);
+        setPadding(new Insets(15));
+
+        Label title = new Label("Refund Requests Review");
+        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+
+        Label description = new Label(
+                "Select a pending request to review its details."
+        );
+
+        requestsTable = new TableView<>();
+
+        TableColumn<RefundRequest, Integer> idColumn =
+                new TableColumn<>("Request ID");
+        idColumn.setCellValueFactory(
+                new PropertyValueFactory<>("refundRequestId")
+        );
+
+        TableColumn<RefundRequest, Integer> transactionColumn =
+                new TableColumn<>("Transaction ID");
+        transactionColumn.setCellValueFactory(
+                new PropertyValueFactory<>("transactionId")
+        );
+
+        TableColumn<RefundRequest, Integer> userColumn =
+                new TableColumn<>("User ID");
+        userColumn.setCellValueFactory(
+                new PropertyValueFactory<>("userId")
+        );
+
+        TableColumn<RefundRequest, String> reasonColumn =
+                new TableColumn<>("Reason");
+        reasonColumn.setCellValueFactory(
+                new PropertyValueFactory<>("reason")
+        );
+
+        TableColumn<RefundRequest, String> dateColumn =
+                new TableColumn<>("Created At");
+        dateColumn.setCellValueFactory(
+                new PropertyValueFactory<>("createdAt")
+        );
+
+        requestsTable.getColumns().add(idColumn);
+        requestsTable.getColumns().add(transactionColumn);
+        requestsTable.getColumns().add(userColumn);
+        requestsTable.getColumns().add(reasonColumn);
+        requestsTable.getColumns().add(dateColumn);
+
+        Label noteLabel = new Label("Decision Note:");
+
+        decisionNote = new TextArea();
+        decisionNote.setPromptText("Enter the reason for rejecting the request...");
+        decisionNote.setPrefRowCount(3);
+
+        Button refreshButton = new Button("Refresh Requests");
+        Button rejectButton = new Button("Reject Selected Request");
+
+        refreshButton.setOnAction(event -> refreshRequests());
+
+        rejectButton.setOnAction(event -> rejectSelectedRequest());
+
+        VBox buttons = new VBox(10, refreshButton, rejectButton);
+
+        getChildren().add(title);
+        getChildren().add(description);
+        getChildren().add(requestsTable);
+        getChildren().add(noteLabel);
+        getChildren().add(decisionNote);
+        getChildren().add(buttons);
+
+        refreshRequests();
+    }
+
+    private void refreshRequests() {
+
+        try {
+            requestsTable.getItems().setAll(
+                    refundService.getPendingRequests()
+            );
+
+        } catch (SQLException e) {
+            showAlert(
+                    Alert.AlertType.ERROR,
+                    "Database Error",
+                    "Could not load refund requests: " + e.getMessage()
+            );
+        }
+    }
+
+    private void rejectSelectedRequest() {
+
+        RefundRequest selectedRequest =
+                requestsTable.getSelectionModel().getSelectedItem();
+
+        if (selectedRequest == null) {
+            showAlert(
+                    Alert.AlertType.WARNING,
+                    "No Request Selected",
+                    "Please select a refund request first."
+            );
+            return;
+        }
+
+        if (adminId == null) {
+            showAlert(
+                    Alert.AlertType.WARNING,
+                    "Admin Not Available",
+                    "The current admin account has not been connected yet."
+            );
+            return;
+        }
+
+        String note = decisionNote.getText();
+
+        if (note == null || note.trim().isEmpty()) {
+            showAlert(
+                    Alert.AlertType.WARNING,
+                    "Missing Decision Note",
+                    "Please enter a reason for rejecting this request."
+            );
+            return;
+        }
+
+        try {
+            boolean rejected = refundService.rejectRefundRequest(
+                    selectedRequest.getRefundRequestId(),
+                    adminId,
+                    note
+            );
+
+            if (rejected) {
+                showAlert(
+                        Alert.AlertType.INFORMATION,
+                        "Request Rejected",
+                        "The refund request was rejected successfully."
+                );
+
+                decisionNote.clear();
+                refreshRequests();
+
+            } else {
+                showAlert(
+                        Alert.AlertType.WARNING,
+                        "Request Not Rejected",
+                        "The request may have already been reviewed."
+                );
+
+                refreshRequests();
+            }
+
+        } catch (SQLException e) {
+            showAlert(
+                    Alert.AlertType.ERROR,
+                    "Database Error",
+                    "Could not reject the request: " + e.getMessage()
+            );
+        }
+    }
+
+    private void showAlert(
+            Alert.AlertType type,
+            String title,
+            String message
+    ) {
+
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
+    }
 }
