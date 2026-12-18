@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import com.team122.digitalwallet.database.DatabaseConnection;
+import com.team122.digitalwallet.model.AuditLog;
 import com.team122.digitalwallet.model.RefundRequest;
 import com.team122.digitalwallet.repository.RefundRequestRepository;
 
@@ -33,6 +34,21 @@ public class RefundService {
         try (Connection connection = DatabaseConnection.getConnection()) {
             return refundRequestRepository.findPendingRequests(connection);
         }
+    }
+
+    // Get all refund requests for admin review
+    public List<RefundRequest> getAllRequests() throws SQLException {
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            return refundRequestRepository.findAllRequests(connection);
+        }
+    }
+
+    // Get the audit history of a refund request
+    public List<AuditLog> getAuditHistory(int refundRequestId)
+            throws SQLException {
+
+        return auditService.getRefundAuditHistory(refundRequestId);
     }
 
     // Get one refund request by its ID

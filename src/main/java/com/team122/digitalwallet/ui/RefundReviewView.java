@@ -1,7 +1,9 @@
 package com.team122.digitalwallet.ui;
 
 import java.sql.SQLException;
+import java.util.List;
 
+import com.team122.digitalwallet.model.AuditLog;
 import com.team122.digitalwallet.model.RefundRequest;
 import com.team122.digitalwallet.service.RefundService;
 
@@ -74,11 +76,19 @@ public class RefundReviewView extends VBox {
                 new PropertyValueFactory<>("createdAt")
         );
 
+        TableColumn<RefundRequest, String> statusColumn =
+                new TableColumn<>("Status");
+
+        statusColumn.setCellValueFactory(
+                new PropertyValueFactory<>("status")
+        );
+
         requestsTable.getColumns().add(idColumn);
         requestsTable.getColumns().add(transactionColumn);
         requestsTable.getColumns().add(userColumn);
         requestsTable.getColumns().add(reasonColumn);
         requestsTable.getColumns().add(dateColumn);
+        requestsTable.getColumns().add(statusColumn);
 
         Label noteLabel = new Label("Decision Note:");
 
@@ -88,12 +98,15 @@ public class RefundReviewView extends VBox {
 
         Button refreshButton = new Button("Refresh Requests");
         Button rejectButton = new Button("Reject Selected Request");
+        Button auditButton = new Button("View Audit History");
 
         refreshButton.setOnAction(event -> refreshRequests());
 
         rejectButton.setOnAction(event -> rejectSelectedRequest());
 
-        VBox buttons = new VBox(10, refreshButton, rejectButton);
+        auditButton.setOnAction(event -> viewAuditHistory());
+
+        VBox buttons = new VBox(10, refreshButton, rejectButton, auditButton);
 
         getChildren().add(title);
         getChildren().add(description);
@@ -109,7 +122,7 @@ public class RefundReviewView extends VBox {
 
         try {
             requestsTable.getItems().setAll(
-                    refundService.getPendingRequests()
+                    refundService.getAllRequests()
             );
 
         } catch (SQLException e) {
@@ -187,6 +200,73 @@ public class RefundReviewView extends VBox {
                     Alert.AlertType.ERROR,
                     "Database Error",
                     "Could not reject the request: " + e.getMessage()
+            );
+        }
+    }
+
+    private void viewAuditHistory() {
+
+        RefundRequest selectedRequest =
+                requestsTable.getSelectionModel().getSelectedItem();
+
+        if (selectedRequest == null) {
+            showAlert(
+                    Alert.AlertType.WARNING,
+                    "No Request Selected",
+                    "Please select a refund request first."
+            );
+            return;
+        }
+
+        try {
+            List<AuditLog> logs = refundService.getAuditHistory(
+                    selectedRequest.getRefundRequestId()
+            );
+
+            if (logs.isEmpty()) {
+                showAlert(
+                        Alert.AlertType.INFORMATION,
+                        "Audit History",
+                        "No audit records found for this request."
+                );
+                return;
+            }
+
+            StringBuilder history = new StringBuilder();
+
+            for (AuditLog log : logs) {
+
+                history.append("Date: ")
+                        .append(log.getCreatedAt())
+                        .append("\n");
+
+                history.append("Actor: ")
+                        .append(log.getActorType())
+                        .append("\n");
+
+                history.append("Action: ")
+                        .append(log.getAction())
+                        .append("\n");
+
+                history.append("Details: ")
+                        .append(log.getDetails())
+                        .append("\n");
+
+                history.append("-------------------------\n");
+            }
+
+            showAlert(
+                    Alert.AlertType.INFORMATION,
+                    "Refund Audit History",
+                    history.toString()
+            );
+
+        } catch (SQLException e) {
+
+            showAlert(
+                    Alert.AlertType.ERROR,
+                    "Database Error",
+                    "Could not load audit history: " + e.getMessage()
             );
         }
     }

@@ -2,6 +2,7 @@ package com.team122.digitalwallet.service;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.List;
 
 import com.team122.digitalwallet.database.DatabaseConnection;
 import com.team122.digitalwallet.model.AuditLog;
@@ -119,6 +120,17 @@ public class AuditService {
                 transactionId, refundRequestId,
                 action, "SYSTEM", details
         );
+    }
+
+    // Get audit history for a refund request
+    public List<AuditLog> getRefundAuditHistory(int refundRequestId)
+            throws SQLException {
+
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            return auditLogRepository.findByRefundRequestId(
+                    connection, refundRequestId
+            );
+        }
     }
 
     // Create and save the audit log
