@@ -95,6 +95,28 @@ public class RefundRequestRepository {
         return requests;
     }
 
+    public List<RefundRequest> findAllRequests(Connection connection)
+            throws SQLException {
+
+        String sql = """
+                SELECT *
+                FROM refund_requests
+                ORDER BY created_at DESC
+                """;
+
+        List<RefundRequest> requests = new ArrayList<>();
+
+        try (PreparedStatement statement = connection.prepareStatement(sql);
+            ResultSet result = statement.executeQuery()) {
+
+            while (result.next()) {
+                requests.add(mapRefundRequest(result));
+            }
+        }
+
+        return requests;
+    }
+
     public List<RefundRequest> findPendingRequests(Connection connection)
             throws SQLException {
 
