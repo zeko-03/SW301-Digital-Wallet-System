@@ -1,134 +1,154 @@
 # Digital Wallet System
 
-**Course:** SW301 – Object-Oriented Analysis and Design  
-**Project:** Digital Wallet System  
+**Course:** SW301 - Object-Oriented Analysis and Design\
+**Project:** Digital Wallet System\
+**Project Idea:** 122\
 **Team:** 122
 
-## Project Overview
+## 1. Project Overview
 
-The Digital Wallet System is a Java-based application designed to provide users with a simple and secure way to manage digital money.
+The Digital Wallet System is a Java desktop application that allows users to manage digital money through personal wallets.
 
-Users can create accounts, verify their identities, manage personal wallets, add and withdraw money, transfer funds to other users, view transaction history, and request refunds.
+Users can register, verify their identities, add and withdraw money, transfer funds, view transaction history, and request refunds.
 
-The system also provides administrative functions for managing user accounts, reviewing identity verification requests, handling refund requests, and monitoring suspicious transactions.
+Administrators can manage user accounts, review identity verification requests, handle refund requests, and monitor suspicious transactions.
 
-## Planned System Features
-The following features represent the planned scope of the project.
-Functional implementation is currently under development. The initial
-application structure, shared UI foundation, and database initialization
-have been prepared.
+## 2. Main Features
 
 ### User Management
-- User registration and authentication.
+- User registration and login.
 - Identity verification.
-- Profile viewing and updating.
+- Profile management.
 - Password management.
+- OTP authentication.
 
-### Wallet Management
-- Automatic wallet creation after identity verification approval.
-- Balance viewing.
-- Money transfers between verified users.
-- Balance validation.
-- Transaction history and filtering.
+### Wallet and Transactions
+- Wallet creation after identity verification approval.
+- Balance viewing and validation.
+- Transfers between users.
+- Transaction history.
 
-### Payment Management
-- Linking bank accounts and payment cards.
-- Adding money to the wallet.
-- Withdrawing money to a linked bank account.
-- Payment transaction tracking.
+### Payment Methods
+- Linking bank accounts and cards.
+- Wallet top-ups.
+- Wallet withdrawals.
+- Mock bank operations.
 
 ### Refund Management
 - Submitting refund requests.
 - Reviewing refund requests.
-- Approving or rejecting refund requests.
+- Approving or rejecting requests.
 - Recording refund decisions.
 
 ### Administration
 - Reviewing identity verification requests.
 - Managing user account statuses.
 - Monitoring suspicious transactions.
-- Maintaining transaction and administrative audit logs.
+- Recording administrative actions.
 
-### Security and Reliability
-- Password hashing and salting.
-- OTP-based authentication.
-- Account locking after repeated failed login attempts.
-- Atomic financial transactions.
-- Financial and administrative activity logging.
-
-## System Architecture
-
-The application follows a **Layered Architecture** that separates the user interface, business logic, and database operations.
-
-The main layers are:
-
-- **Presentation Layer:** Handles user interaction and application views using Vaadin.
-- **Service Layer:** Contains the application's business logic and validation.
-- **Repository Layer:** Handles database operations using JDBC.
-- **Model Layer:** Represents the main entities and data structures of the system.
-- **Database Layer:** Manages SQLite database connections and initialization.
-
-## Technology Stack
+## 3. Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Java 21 | Main programming language |
-| Vaadin Flow | User interface |
-| Spring Boot | Application framework |
+| JavaFX | Desktop user interface |
 | SQLite | Database management |
 | JDBC | Database connectivity |
-| Maven | Dependency management and build automation |
+| Maven | Dependency management |
+| Git and GitHub | Version control |
 
-## Database Design
+The application uses JavaFX controls directly in Java code. It does not use FXML, React, HTML, or a web-based interface.
 
-The system uses SQLite for persistent data storage.
+## 4. System Architecture
 
-The database includes the following main tables:
+The application follows a simple Layered Architecture.
+
+- **UI Layer:** Handles user interaction using JavaFX.
+- **Service Layer:** Contains application logic and validation.
+- **Repository Layer:** Executes database operations using JDBC.
+- **Model Layer:** Represents the system entities.
+- **Database Layer:** Manages database connections and initialization.
+
+Main application flow:
+
+`JavaFX UI -> Service -> Repository -> SQLite Database`
+
+Models are shared between layers when needed.
+
+## 5. Project Structure
+
+```text
+src/
+└── main/
+    ├── java/
+    │   └── com/team122/digitalwallet/
+    │       ├── Application.java
+    │       ├── database/
+    │       ├── model/
+    │       ├── repository/
+    │       ├── service/
+    │       └── ui/
+    │
+    └── resources/
+        └── schema.sql
+```
+
+## 6. Database
+
+The application uses SQLite for persistent data storage.
+
+The database contains these main tables:
 
 - Users
 - Admins
 - Wallets
-- Transactions
 - Bank Accounts
 - Cards
 - Identity Verifications
+- Transactions
 - Refund Requests
 - Notifications
 - Audit Logs
 - OTP Verifications
 
-Database tables and relationships are defined in `src/main/resources/schema.sql`.
+The database schema is defined in:
 
-Database tables are initialized automatically when the application starts.
-Existing tables are not modified by CREATE TABLE IF NOT EXISTS. Database
-schema changes may require recreating the local development database or
-applying a database migration.
+`src/main/resources/schema.sql`
 
-## Running the Application
+The database is initialized automatically when the application starts.
 
-### Prerequisites
+The local database file is stored at:
 
-- Java Development Kit (JDK) 21.
+`data/digital_wallet.db`
+
+Local database files are excluded from Git.
+
+**Important:** `CREATE TABLE IF NOT EXISTS` does not modify existing tables. If the schema changes during development, the local database may need to be recreated after backing up any important data.
+
+## 7. Running the Application
+
+### Requirements
+
+- JDK 21.
+- Visual Studio Code.
+- Git.
 - Internet connection for downloading Maven dependencies during the first build.
+
+The project includes Maven Wrapper, so a separate Maven installation is not required.
 
 ### Clone the Repository
 
 ```bash
 git clone https://github.com/zeko-03/SW301-Digital-Wallet-System.git
+
 cd SW301-Digital-Wallet-System
 ```
 
-### Run the Application
-
-On Windows:
+### Run on Windows
 
 ```powershell
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd clean javafx:run
 ```
-
-Open the application in your browser:
-
-http://localhost:8080
 
 ### Compile the Application
 
@@ -136,33 +156,42 @@ http://localhost:8080
 .\mvnw.cmd clean compile
 ```
 
-## Project Structure
+The application opens as a desktop window.
 
-```text
-src/
-├── main/
-│   ├── java/com/team122/digitalwallet/
-│   │   ├── model/
-│   │   ├── ui/
-│   │   ├── service/
-│   │   ├── repository/
-│   │   └── database/
-│   │
-│   └── resources/
-│       ├── application.properties
-│       └── schema.sql
-│
-└── test/
-```
+## 8. Team Responsibilities
 
-## Project Status
+| Member | Module |
+|---|---|
+| Retaj | Authentication and User Management |
+| Saif | Wallet and Transactions |
+| Khaled | Payment Methods |
+| Zeyad | Refund and Audit, Shared Project Foundation |
 
-The initial project structure, application setup, user interface foundation, and SQLite database initialization have been prepared.
+Detailed responsibilities and integration rules are documented in `INTEGRATION_CONTRACTS.md`.
 
-The functional modules are currently under development.
+## 9. Development Rules
 
-## Course Project
+- Use Java 21.
+- Use JavaFX controls directly in Java code.
+- Keep the implementation simple and understandable.
+- Follow the existing package structure.
+- Use JDBC and PreparedStatement for database operations.
+- UI classes must call Services instead of executing SQL directly.
+- Services must use Repositories for database operations.
+- Do not modify another member's module without coordination.
+- Use the agreed shared method signatures.
+- Financial operations must preserve database consistency.
 
-Object-Oriented Analysis and Design – SW301  
-Digital Wallet System – Project Idea 122  
-Team 122
+Do not add additional frameworks, libraries, or design patterns unless the team agrees that they are necessary.
+
+## 10. Project Status
+
+The shared JavaFX application foundation and SQLite initialization are prepared.
+
+The functional modules are being implemented by the team.
+
+---
+
+**SW301 - Object-Oriented Analysis and Design**\
+**Digital Wallet System - Project Idea 122**\
+**Team 122**

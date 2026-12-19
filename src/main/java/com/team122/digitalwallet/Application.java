@@ -1,21 +1,33 @@
 package com.team122.digitalwallet;
 
-import com.vaadin.flow.component.dependency.StyleSheet;
-import com.vaadin.flow.component.page.AppShellConfigurator;
-import com.vaadin.flow.component.page.Push;
-import com.vaadin.flow.theme.lumo.Lumo;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import com.team122.digitalwallet.database.DatabaseInitializer;
+import com.team122.digitalwallet.ui.MainLayout;
 
-@SpringBootApplication
-@StyleSheet(value = Lumo.STYLESHEET, layer = "lumo")
-@StyleSheet(Lumo.UTILITY_STYLESHEET)
-// Your custom styles
-@StyleSheet("styles.css")
-@Push
-public class Application implements AppShellConfigurator {
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+public class Application extends javafx.application.Application {
+
+    @Override
+    public void start(Stage stage) throws Exception {
+
+        DatabaseInitializer initializer = new DatabaseInitializer();
+        initializer.initialize();
+
+        MainLayout mainLayout = new MainLayout();
+
+        Scene scene = new Scene(mainLayout, 1000, 650);
+
+        stage.setTitle("Digital Wallet System");
+        stage.setMinWidth(800);
+        stage.setMinHeight(550);
+        stage.setScene(scene);
+
+        stage.show();
+    }
 
     public static void main(String[] args) {
-        SpringApplication.run(Application.class, args);
+
+        launch(args);
     }
 }

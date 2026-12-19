@@ -1,28 +1,27 @@
 package com.team122.digitalwallet.ui;
 
-import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.router.PageTitle;
-import com.vaadin.flow.router.Route;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
 
-@Route("")
-@PageTitle("Home | Digital Wallet")
-public class HomeView extends VerticalLayout {
+public class HomeView extends VBox {
 
     public HomeView() {
 
-        setPadding(true);
-        setSpacing(true);
+        setPadding(new Insets(30));
+        setSpacing(15);
+        setAlignment(Pos.TOP_LEFT);
 
-        add(new H1("Welcome to Digital Wallet System"));
+        Label title = new Label("Welcome to Digital Wallet System");
+        title.setStyle("-fx-font-size: 26px; -fx-font-weight: bold;");
 
-        add(new Paragraph(
-                "Manage your digital wallet, transfer money and track transactions."
-        ));
+        Label description = new Label(
+                "Manage your wallet, transfer money and track transactions."
+        );
 
-        add(new Paragraph(
-                "The application is being prepared."
-        ));
+        Label status = new Label("System is ready.");
+
+        getChildren().addAll(title, description, status);
     }
 }
