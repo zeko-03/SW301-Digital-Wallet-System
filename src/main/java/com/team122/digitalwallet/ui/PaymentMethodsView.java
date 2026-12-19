@@ -3,6 +3,7 @@ package com.team122.digitalwallet.ui;
 import com.team122.digitalwallet.model.BankAccount;
 import com.team122.digitalwallet.model.Card;
 import com.team122.digitalwallet.service.PaymentMethodService;
+
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -55,9 +56,13 @@ public class PaymentMethodsView extends VBox {
                 showError(ex);
             }
         });
-        bankTable.getColumns().addAll(
-                column("Bank", b -> b.getBankName()),
-                column("Account", b -> b.getAccountNumberMasked()),
+        bankTable.getColumns().add(
+                column("Bank", b -> b.getBankName()));
+
+        bankTable.getColumns().add(
+                column("Account", b -> b.getAccountNumberMasked()));
+
+        bankTable.getColumns().add(
                 column("Status", b -> b.getStatus()));
         Button activate = new Button("Activate");
         activate.setOnAction(e -> changeBankStatus(true));
@@ -102,10 +107,16 @@ public class PaymentMethodsView extends VBox {
                 showError(ex);
             }
         });
-        cardTable.getColumns().addAll(
-                column("Type", c -> c.getCardType()),
-                column("Card", c -> c.getCardNumberMasked()),
-                column("Expiry", c -> c.getExpiryDate()),
+        cardTable.getColumns().add(
+                column("Type", c -> c.getCardType()));
+
+        cardTable.getColumns().add(
+                column("Card", c -> c.getCardNumberMasked()));
+
+        cardTable.getColumns().add(
+                column("Expiry", c -> c.getExpiryDate()));
+
+        cardTable.getColumns().add(
                 column("Status", c -> c.getStatus()));
         Button activate = new Button("Activate");
         activate.setOnAction(e -> changeCardStatus(true));

@@ -1,9 +1,11 @@
 package com.team122.digitalwallet.service;
 
+import com.team122.digitalwallet.database.DatabaseConnection;
 import com.team122.digitalwallet.model.IdentityVerification;
 import com.team122.digitalwallet.repository.IdentityVerificationRepository;
 import com.team122.digitalwallet.repository.UserRepository;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -11,10 +13,12 @@ public class VerificationService {
 
     private final IdentityVerificationRepository verificationRepository;
     private final UserRepository userRepository;
+    private final WalletService walletService;
 
     public VerificationService() {
         this.verificationRepository = new IdentityVerificationRepository();
         this.userRepository = new UserRepository();
+        this.walletService = new WalletService();
     }
 
     public int submitVerification(
@@ -28,7 +32,6 @@ public class VerificationService {
         }
 
         IdentityVerification verification = new IdentityVerification();
-
         verification.setUserId(userId);
         verification.setDocumentType(documentType);
         verification.setDocumentReference(documentReference);
@@ -57,10 +60,7 @@ public class VerificationService {
         }
 
         boolean reviewed = verificationRepository.reviewVerification(
-                verificationId,
-                adminId,
-                "APPROVED",
-                null
+                verificationId, adminId, "APPROVED", null
         );
 
         if (!reviewed) {
@@ -70,19 +70,31 @@ public class VerificationService {
         try {
             boolean verificationUpdated =
                     userRepository.updateVerificationStatus(
-                            verification.getUserId(),
-                            "APPROVED"
+                            verification.getUserId(), "APPROVED"
                     );
 
             boolean accountUpdated =
                     userRepository.updateAccountStatus(
-                            verification.getUserId(),
-                            "ACTIVE"
+                            verification.getUserId(), "ACTIVE"
                     );
 
-            return verificationUpdated && accountUpdated;
+            if (!verificationUpdated || !accountUpdated) {
+                return false;
+            }
 
-        } catch (SQLException e) {
+            try (Connection connection = DatabaseConnection.getConnection()) {
+                connection.setAutoCommit(false);
+
+                if (walletService.getWalletByUserId(verification.getUserId()) == null) {
+                    walletService.createWallet(verification.getUserId(), connection);
+                }
+
+                connection.commit();
+            }
+
+            return true;
+
+        } catch (SQLException | RuntimeException e) {
             e.printStackTrace();
             return false;
         }
@@ -105,10 +117,7 @@ public class VerificationService {
         }
 
         boolean reviewed = verificationRepository.reviewVerification(
-                verificationId,
-                adminId,
-                "REJECTED",
-                reason
+                verificationId, adminId, "REJECTED", reason
         );
 
         if (!reviewed) {
@@ -117,8 +126,7 @@ public class VerificationService {
 
         try {
             return userRepository.updateVerificationStatus(
-                    verification.getUserId(),
-                    "REJECTED"
+                    verification.getUserId(), "REJECTED"
             );
         } catch (SQLException e) {
             e.printStackTrace();

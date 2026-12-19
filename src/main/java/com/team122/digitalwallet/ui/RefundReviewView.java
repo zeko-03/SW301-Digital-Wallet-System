@@ -90,23 +90,33 @@ public class RefundReviewView extends VBox {
         requestsTable.getColumns().add(dateColumn);
         requestsTable.getColumns().add(statusColumn);
 
-        Label noteLabel = new Label("Decision Note:");
+        Label noteLabel = new Label(
+                "Decision Note (required for rejection, optional for approval):"
+        );
 
         decisionNote = new TextArea();
-        decisionNote.setPromptText("Enter the reason for rejecting the request...");
+        decisionNote.setPromptText("Enter an optional approval note or a rejection reason...");
         decisionNote.setPrefRowCount(3);
 
         Button refreshButton = new Button("Refresh Requests");
+        Button approveButton = new Button("Approve Selected Request");
         Button rejectButton = new Button("Reject Selected Request");
         Button auditButton = new Button("View Audit History");
 
         refreshButton.setOnAction(event -> refreshRequests());
 
+        approveButton.setOnAction(event -> approveSelectedRequest());
+
         rejectButton.setOnAction(event -> rejectSelectedRequest());
 
         auditButton.setOnAction(event -> viewAuditHistory());
 
-        VBox buttons = new VBox(10, refreshButton, rejectButton, auditButton);
+        VBox buttons = new VBox(10);
+
+        buttons.getChildren().add(refreshButton);
+        buttons.getChildren().add(approveButton);
+        buttons.getChildren().add(rejectButton);
+        buttons.getChildren().add(auditButton);
 
         getChildren().add(title);
         getChildren().add(description);
@@ -131,6 +141,70 @@ public class RefundReviewView extends VBox {
                     "Database Error",
                     "Could not load refund requests: " + e.getMessage()
             );
+        }
+    }
+
+    private void approveSelectedRequest() {
+
+        RefundRequest selectedRequest =
+                requestsTable.getSelectionModel().getSelectedItem();
+
+        if (selectedRequest == null) {
+                showAlert(
+                        Alert.AlertType.WARNING,
+                        "No Request Selected",
+                        "Please select a refund request first."
+                );
+                return;
+        }
+
+        if (adminId == null) {
+                showAlert(
+                        Alert.AlertType.WARNING,
+                        "Admin Not Available",
+                        "The current admin account has not been connected yet."
+                );
+                return;
+        }
+
+        try {
+                boolean approved = refundService.approveRefundRequest(
+                        selectedRequest.getRefundRequestId(),
+                        adminId,
+                        decisionNote.getText()
+                );
+
+                if (approved) {
+                showAlert(
+                        Alert.AlertType.INFORMATION,
+                        "Refund Approved",
+                        "The refund was completed successfully.\n"
+                        + "The original transfer was reversed and the money "
+                        + "was returned to the sender."
+                );
+
+                decisionNote.clear();
+                refreshRequests();
+
+                } else {
+                showAlert(
+                        Alert.AlertType.WARNING,
+                        "Refund Not Completed",
+                        "The request could not be approved. "
+                        + "It may no longer be pending, the original transfer "
+                        + "may not be refundable, or the recipient may not "
+                        + "have enough balance."
+                );
+
+                refreshRequests();
+                }
+
+        } catch (SQLException e) {
+                showAlert(
+                        Alert.AlertType.ERROR,
+                        "Database Error",
+                        "The refund could not be completed: " + e.getMessage()
+                );
         }
     }
 
